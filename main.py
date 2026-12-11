@@ -49,23 +49,24 @@ def show_menu():
     print("2. 추가")
     print("3. 완료")
     print("4. 삭제")
-    print("5. 검색")
-    print("6. 종료")
+    print("5. 종료")
 
 
-def print_todo_table(numbered_todos, table_title):
-    """(번호, 할 일) 묶음들을 번호, 상태, 할 일이 있는 표로 보여 줍니다.
+def show_todos(todos):
+    """할 일 목록을 번호, 상태, 할 일이 있는 표로 보여 줍니다."""
+    if not todos:
+        print("할 일이 없습니다.")
+        return
 
-    목록 보기와 검색 결과가 같은 모양의 표를 쓰도록 따로 떼어 둔 함수입니다.
-    """
     # 표를 만들고 맨 위 제목을 붙입니다.
-    table = Table(title=table_title)
+    table = Table(title="할 일 목록")
     # 표의 세로 칸(열) 세 개를 만듭니다. justify는 글자 정렬 위치입니다.
     table.add_column("번호", justify="right")
     table.add_column("상태", justify="center")
     table.add_column("할 일")
 
-    for number, todo in numbered_todos:
+    # enumerate(..., start=1)을 쓰면 번호가 0이 아니라 1부터 붙습니다.
+    for number, todo in enumerate(todos, start=1):
         if todo["done"]:
             # [green]...[/green] 사이 글자는 초록색으로 보입니다.
             status = "[green]완료[/green]"
@@ -77,43 +78,6 @@ def print_todo_table(numbered_todos, table_title):
 
     # 다 만든 표를 화면에 출력합니다.
     console.print(table)
-
-
-def show_todos(todos):
-    """할 일 목록 전체를 표로 보여 줍니다."""
-    if not todos:
-        print("할 일이 없습니다.")
-        return
-
-    # enumerate(..., start=1)을 쓰면 번호가 0이 아니라 1부터 붙습니다.
-    print_todo_table(enumerate(todos, start=1), "할 일 목록")
-
-
-def search_todos(todos):
-    """검색어를 입력받아, 제목에 그 검색어가 들어간 할 일만 보여 줍니다."""
-    if not todos:
-        print("할 일이 없습니다.")
-        return
-
-    keyword = input("검색어를 입력하세요: ").strip()
-    if not keyword:
-        print("검색어가 비어 있습니다.")
-        return
-
-    # 제목에 검색어가 들어간 할 일만 골라 담습니다.
-    # 번호는 전체 목록에서의 번호를 그대로 써서, 검색한 뒤 바로 완료·삭제에 쓸 수 있게 합니다.
-    # casefold()는 영어 대문자·소문자를 구분하지 않고 찾게 해 줍니다. (예: "Book"과 "book")
-    found = []
-    for number, todo in enumerate(todos, start=1):
-        if keyword.casefold() in todo["title"].casefold():
-            found.append((number, todo))
-
-    if not found:
-        print(f"'{keyword}'이(가) 들어간 할 일이 없습니다.")
-        return
-
-    # 표 제목에도 사용자가 쓴 글자가 들어가므로 escape()로 감쌉니다.
-    print_todo_table(found, f"'{escape(keyword)}' 검색 결과 ({len(found)}개)")
 
 
 def add_todo(todos):
@@ -184,7 +148,7 @@ def main():
     # 프로그램을 시작할 때 파일에서 할 일 목록을 불러옵니다.
     todos = load_todos()
 
-    # 6번(종료)을 고를 때까지 계속 반복합니다.
+    # 5번(종료)을 고를 때까지 계속 반복합니다.
     while True:
         show_menu()
         choice = input("메뉴 번호를 고르세요: ").strip()
@@ -198,12 +162,10 @@ def main():
         elif choice == "4":
             delete_todo(todos)
         elif choice == "5":
-            search_todos(todos)
-        elif choice == "6":
             print("프로그램을 종료합니다.")
             break  # 반복을 멈추고 빠져나갑니다.
         else:
-            print("1부터 6 사이의 번호를 입력해 주세요.")
+            print("1부터 5 사이의 번호를 입력해 주세요.")
 
 
 # 이 파일을 직접 실행했을 때만 main()을 호출합니다.
